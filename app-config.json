@@ -1,0 +1,23 @@
+{
+  "appName": "My Desktop App",
+  "appId": "com.myapp.desktop",
+  "version": "1.0.0",
+  "author": "Web-to-EXE User",
+  "description": "Desktop application built with Web-to-EXE Studio",
+  "window": {
+    "width": 900,
+    "height": 600,
+    "resizable": true,
+    "frame": true,
+    "maximized": false,
+    "alwaysOnTop": false,
+    "autoHideMenuBar": true,
+    "devTools": false
+  },
+  "build": {
+    "target": "portable",
+    "arch": "x64"
+  },
+  "iconBg": "#0ea5e9",
+  "iconShape": "shape-rounded"
+}
