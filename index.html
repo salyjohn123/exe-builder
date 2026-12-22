@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Calculator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #101827, #202d45);
+    color: white;
+    padding: 20px;
+}
+
+.calculator {
+    width: 100%;
+    max-width: 380px;
+    background: #172235;
+    border: 1px solid #34445c;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.45);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.header h2 {
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.header span {
+    color: #7c9cff;
+    font-size: 12px;
+}
+
+.display {
+    background: #0c1525;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: right;
+    margin-bottom: 20px;
+    min-height: 115px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.previous {
+    color: #8291a9;
+    font-size: 15px;
+    min-height: 22px;
+    word-break: break-all;
+}
+
+.current {
+    font-size: 36px;
+    font-weight: 600;
+    margin-top: 8px;
+    word-break: break-all;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 13px;
+    height: 65px;
+    font-size: 20px;
+    font-weight: 600;
+    color: white;
+    background: #26364e;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #3c5274;
+    transform: translateY(-3px);
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+.operator {
+    background: #344a6b;
+    color: #8fb2ff;
+}
+
+.operator:hover {
+    background: #46638d;
+}
+
+.clear {
+    background: #66364a;
+    color: #ff9db6;
+}
+
+.clear:hover {
+    background: #91445f;
+}
+
+.equal {
+    background: linear-gradient(135deg, #527cff, #7655e8);
+    grid-column: span 2;
+}
+
+.equal:hover {
+    background: linear-gradient(135deg, #7194ff, #9278ff);
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.history {
+    margin-top: 22px;
+    border-top: 1px solid #34445c;
+    padding-top: 15px;
+}
+
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #a9b8d0;
+    font-size: 13px;
+}
+
+.history-heading button {
+    background: transparent;
+    color: #8caaff;
+    font-size: 12px;
+    height: auto;
+}
+
+.history-list {
+    max-height: 100px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: #8d9bb1;
+}
+
+.history-item {
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+@media(max-width:400px) {
+    .calculator {
+        padding: 18px;
+    }
+    button {
+        height: 58px;
+    }
+    .current {
+        font-size: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="header">
+        <h2>CALCULATOR</h2>
+        <span>● ONLINE MODE</span>
+    </div>
+
+    <div class="display">
+        <div class="previous" id="previous"></div>
+        <div class="current" id="current">0</div>
+    </div>
+
+    <div class="buttons">
+
+        <button class="clear" onclick="clearAll()">AC</button>
+        <button class="operator" onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="percentage()">%</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button class="zero" onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="history">
+        <div class="history-heading">
+            <span>CALCULATION HISTORY</span>
+            <button onclick="clearHistory()">CLEAR</button>
+        </div>
+        <div class="history-list" id="history">
+            No calculations yet
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+let expression = "";
+let justCalculated = false;
+
+const current = document.getElementById("current");
+const previous = document.getElementById("previous");
+const historyBox = document.getElementById("history");
+
+function updateDisplay() {
+    current.textContent = expression || "0";
+}
+
+function append(value) {
+
+    const operators = ["+", "-", "*", "/"];
+
+    if (justCalculated) {
+        if (!operators.includes(value)) {
+            expression = "";
+        }
+        justCalculated = false;
+    }
+
+    if (operators.includes(value)) {
+        if (!expression && value !== "-") return;
+
+        if (operators.includes(expression.slice(-1))) {
+            expression = expression.slice(0, -1);
+        }
+    }
+
+    if (value === ".") {
+        const lastNumber = expression.split(/[+\-*/]/).pop();
+        if (lastNumber.includes(".")) return;
+    }
+
+    expression += value;
+    updateDisplay();
+}
+
+function clearAll() {
+    expression = "";
+    previous.textContent = "";
+    justCalculated = false;
+    updateDisplay();
+}
+
+function deleteLast() {
+    expression = expression.slice(0, -1);
+    justCalculated = false;
+    updateDisplay();
+}
+
+function percentage() {
+    if (!expression) return;
+
+    const match = expression.match(/(\d+\.?\d*)$/);
+
+    if (match) {
+        const percentValue = Number(match[0]) / 100;
+        expression = expression.slice(0, match.index) + percentValue;
+        updateDisplay();
+    }
+}
+
+function calculate() {
+
+    if (!expression) return;
+
+    try {
+        // Only allow arithmetic characters
+        if (!/^[0-9+\-*/.() ]+$/.test(expression)) {
+            throw new Error("Invalid expression");
+        }
+
+        let result = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (!Number.isFinite(result)) {
+            throw new Error("Math error");
+        }
+
+        const original = expression;
+        result = Number(result.toPrecision(12));
+
+        previous.textContent = original + " =";
+        expression = String(result);
+        updateDisplay();
+
+        addHistory(original, result);
+        justCalculated = true;
+
+    } catch (error) {
+        current.textContent = "Error";
+        expression = "";
+        justCalculated = false;
+    }
+}
+
+function addHistory(exp, result) {
+
+    if (historyBox.textContent === "No calculations yet") {
+        historyBox.innerHTML = "";
+    }
+
+    const item = document.createElement("div");
+    item.className = "history-item";
+
+    const left = document.createElement("span");
+    left.textContent = exp;
+
+    const right = document.createElement("strong");
+    right.textContent = result;
+
+    item.append(left, right);
+    historyBox.prepend(item);
+}
+
+function clearHistory() {
+    historyBox.textContent = "No calculations yet";
+}
+
+// Keyboard support
+document.addEventListener("keydown", function(e) {
+
+    if (/^[0-9.]$/.test(e.key)) {
+        append(e.key);
+    }
+
+    else if (["+", "-", "*", "/"].includes(e.key)) {
+        append(e.key);
+    }
+
+    else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculate();
+    }
+
+    else if (e.key === "Backspace") {
+        deleteLast();
+    }
+
+    else if (e.key === "Escape") {
+        clearAll();
+    }
+
+    else if (e.key === "%") {
+        percentage();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
