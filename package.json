@@ -1,0 +1,38 @@
+{
+  "name": "my-desktop-app",
+  "version": "1.0.0",
+  "description": "Desktop application built with Web-to-EXE Studio",
+  "author": "Web-to-EXE User",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.myapp.desktop",
+    "productName": "My Desktop App",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "app-config.json",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}
